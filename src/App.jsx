@@ -7,7 +7,7 @@ import Contact from './Users/Page/Contact'
 import UserProfile from './Users/Page/UserProfile'
 import ViewBook from './Users/Page/ViewBook'
 
-import Preloader from './Components/Preloader'
+import Preloader from './components/Preloader'
 import Pnf from './Pages/Pnf'
 import Auth from './Pages/Auth'
 
