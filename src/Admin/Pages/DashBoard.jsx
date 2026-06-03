@@ -4,180 +4,161 @@ import Footer from '../../components/Footer'
 import AdminSidebar from '../components/AdminSidebar'
 import AdminHeader from '../components/AdminHeader'
 
-import { SiBookstack } from "react-icons/si";
-import { FaUsers } from "react-icons/fa";
-import { GrUserWorker } from "react-icons/gr";
+import { SiBookstack } from "react-icons/si"
+import { FaUsers } from "react-icons/fa"
+import { GrUserWorker } from "react-icons/gr"
 
-import HighchartsReact from 'highcharts-react-official';
+import HighchartsReact from 'highcharts-react-official'
 import HighCharts from 'highcharts'
 
 function DashBoard() {
 
   const graphOptions = {
     chart: {
-        type: 'column'
+      type: 'column',
+      backgroundColor: '#14141a'
     },
     title: {
-        text: 'Added vs Purchased'
+      text: 'Added vs Purchased',
+      style: { color: '#d4af37' }
     },
-    
     xAxis: {
-        categories: ['User1', 'User2', 'User3', 'User4', 'User5','User6'],
-        crosshair: true,
-        accessibility: {
-            description: 'Users'
-        }
+      categories: ['User1', 'User2', 'User3', 'User4', 'User5', 'User6'],
+      labels: { style: { color: '#ccc' } }
     },
     yAxis: {
-        min: 0,
-        title: {
-            text: 'Books'
-        }
-    },
-    // tooltip: {
-    //     valueSuffix: ' (1000 MT)'
-    // },
-    plotOptions: {
-        column: {
-            pointPadding: 0.2,
-            borderWidth: 0
-        }
-    },
-    series: [
-        {
-            name: 'Users',
-            data: [387749, 280000, 129000, 64300, 54000, 34300]
-        },
-        {
-            name: 'Books',
-            data: [45321, 140000, 10000, 140500, 19500, 113500]
-        }
-    ]
-  };
-  
-  const pieOptions={
-    chart: {
-        type: 'pie',
-        zooming: {
-            type: 'xy'
-        },
-        panning: {
-            enabled: true,
-            type: 'xy'
-        },
-        panKey: 'shift'
-    },
-    title: {
-        text: 'Over View of BookStore'
-    },
-    tooltip: {
-        valueSuffix: '%'
+      min: 0,
+      title: {
+        text: 'Books',
+        style: { color: '#ccc' }
+      },
+      labels: { style: { color: '#ccc' } }
     },
     plotOptions: {
-        pie: {
-            allowPointSelect: true,
-            cursor: 'pointer',
-            dataLabels: [{
-                enabled: true,
-                distance: 20
-            }, {
-                enabled: true,
-                distance: -40,
-                format: '{point.percentage:.1f}%',
-                style: {
-                    fontSize: '1.2em',
-                    textOutline: 'none',
-                    opacity: 0.7
-                },
-                filter: {
-                    operator: '>',
-                    property: 'percentage',
-                    value: 10
-                }
-            }]
-        }
+      column: {
+        borderWidth: 0
+      }
+    },
+    legend: {
+      itemStyle: { color: '#ccc' }
     },
     series: [
-        {
-            name: 'Percentage',
-            colorByPoint: true,
-            data: [
-                {
-                    name: 'Purchase Status',
-                    y: 55.02
-                },
-                {
-                    name: 'Book Status ',
-                    sliced: true,
-                    selected: true,
-                    y: 26.71
-                },
-                {
-                    name: 'Users',
-                    y: 1.09
-                },
-                {
-                    name: 'Career',
-                    y: 15.5
-                },
-                {
-                    name: 'Sell Status',
-                    y: 1.68
-                }
-            ]
-        }
+      {
+        name: 'Users',
+        color: '#d4af37',
+        data: [387, 280, 129, 64, 54, 34]
+      },
+      {
+        name: 'Books',
+        color: '#f5cc4d',
+        data: [45, 140, 10, 140, 19, 113]
+      }
     ]
   }
+
+  const pieOptions = {
+    chart: {
+      type: 'pie',
+      backgroundColor: '#14141a'
+    },
+    title: {
+      text: 'Overview of BookStore',
+      style: { color: '#d4af37' }
+    },
+    tooltip: {
+      valueSuffix: '%'
+    },
+    plotOptions: {
+      pie: {
+        allowPointSelect: true,
+        dataLabels: {
+          enabled: true,
+          style: { color: '#fff' }
+        }
+      }
+    },
+    series: [
+      {
+        name: 'Percentage',
+        colorByPoint: true,
+        data: [
+          { name: 'Purchase', y: 55, color: '#d4af37' },
+          { name: 'Books', y: 26, color: '#f5cc4d', sliced: true, selected: true },
+          { name: 'Users', y: 10, color: '#a68a2a' },
+          { name: 'Career', y: 5, color: '#8c6f12' }
+        ]
+      }
+    ]
+  }
+
+  const cardStyle =
+    "bg-[#14141a] border border-[#2a2a2a] rounded-xl shadow-lg py-8 text-center text-white"
+
+  const titleStyle =
+    "text-xl flex justify-center items-center gap-3 text-[#d4af37]"
+
   return (
     <>
-      <AdminHeader/>
-      <div className='min-h-[60vh] md:grid grid-cols-4'>
+      <AdminHeader />
+
+      <div className='min-h-[60vh] grid grid-cols-1 md:grid-cols-4 bg-[#0b0b0f] text-white'>
+
+        {/* SIDEBAR */}
         <div className='col-span-1'>
-          <AdminSidebar/>
+          <AdminSidebar />
         </div>
-        <div className='col-span-3'>
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-5 p-5'>
-            <div className='w-full bg-violet-600 py-10 text-shadow-white rounded-xl shadow'>
-              <h1 className='text-2xl justify-center flex gap-3 items-center'>
-                <SiBookstack className='text-6xl' />
-                Total Number Of Books
+
+        {/* MAIN */}
+        <div className='col-span-3 p-5'>
+
+          {/* CARDS */}
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-5 mb-8'>
+
+            <div className={cardStyle}>
+              <h1 className={titleStyle}>
+                <SiBookstack className='text-4xl text-[#d4af37]' />
+                Total Books
               </h1>
-              <h1 className='text-center text-2xl'>100 +</h1>
+              <h2 className='text-2xl mt-3 text-[#f5cc4d]'>100+</h2>
             </div>
-            <div className='w-full bg-green-700 py-10 text-shadow-white rounded-xl shadow'>
-              <h1 className='text-2xl justify-center flex gap-3 items-center'>
-                <FaUsers className='text-6xl'/>
-                  Total Number Of users
+
+            <div className={cardStyle}>
+              <h1 className={titleStyle}>
+                <FaUsers className='text-4xl text-[#d4af37]' />
+                Total Users
               </h1>
-              <h1 className='text-center text-2xl'>100 +</h1>
+              <h2 className='text-2xl mt-3 text-[#f5cc4d]'>100+</h2>
             </div>
-            <div className='w-full bg-yellow-600 py-10 text-shadow-white rounded-xl shadow'>
-              <h1 className='text-2xl justify-center flex gap-3 items-center'>
-                <GrUserWorker className='text-6xl' />
-                Total Number Of Employees
+
+            <div className={cardStyle}>
+              <h1 className={titleStyle}>
+                <GrUserWorker className='text-4xl text-[#d4af37]' />
+                Employees
               </h1>
-              <h1 className='text-center text-2xl'>100 +</h1>
+              <h2 className='text-2xl mt-3 text-[#f5cc4d]'>100+</h2>
             </div>
+
           </div>
-          <div className='md:grid grid-cols-2'>
-            <div>
-              <HighchartsReact
-                highcharts={HighCharts}
-                options={graphOptions}/>
+
+          {/* CHARTS */}
+          <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+
+            <div className='bg-[#14141a] border border-[#2a2a2a] p-4 rounded-xl'>
+              <HighchartsReact highcharts={HighCharts} options={graphOptions} />
             </div>
-            <div>
-              <HighchartsReact
-                highcharts={HighCharts}
-                options={pieOptions}/>
+
+            <div className='bg-[#14141a] border border-[#2a2a2a] p-4 rounded-xl'>
+              <HighchartsReact highcharts={HighCharts} options={pieOptions} />
             </div>
+
           </div>
+
         </div>
       </div>
-      <Footer/>
+
+      <Footer />
     </>
   )
 }
 
 export default DashBoard
-
-

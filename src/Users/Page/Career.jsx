@@ -1,190 +1,303 @@
-import React, { useEffect } from 'react'
-import { Link } from 'react-router-dom';
-import { useState } from 'react';
-import Header from '../components/Header'
-import Footer from '../../components/Footer'
+import React, { useEffect, useState, useContext, useRef } from "react";
+import { Link } from "react-router-dom";
+import Header from "../components/Header";
+import Footer from "../../components/Footer";
 
 import { FaLocationDot } from "react-icons/fa6";
 import { RiShareForward2Fill } from "react-icons/ri";
 import { IoClose } from "react-icons/io5";
-import { ListJobPostApi  , applyJobPostApi} from '../../services/allApi';
-import { useRef } from 'react';
-import { toast } from 'react-toastify';
 
+import { ListJobPostApi, applyJobPostApi } from "../../services/allApi";
+import { searchContext } from "../../contextApi/ContextApi";
+import { toast } from "react-toastify";
 
 function Career() {
 
-    // const [modalOpen,setModalOpen]= useState(false)
-    const [modalStatus, setModalStatus] = useState(false);
-    const [careerList,setCareerlist]=useState([])
-    const [loginStatus,setLoginStatus]=useState("")
-    const [searchKey,setSearchKey]=useState("")  
-    const [careerData,setCareerData]=useState({
-      fullname:"",qualification:"",email:"",coverletter:"",phone:"",resume:"",jobId:"",jobTitle:""
-    })
-    
-    const fileInputRef=useRef()
+  const [modalStatus, setModalStatus] = useState(false);
+  const [careerList, setCareerlist] = useState([]);
+  const [loginStatus, setLoginStatus] = useState("");
+  const [searchKey, setSearchKey] = useState("");
 
-    useEffect(()=>{
-      if(sessionStorage.getItem('token')){
-        getCareerList()
-        setLoginStatus(sessionStorage.getItem('token'))
-      }
-      else{
-        setLoginStatus("")
-      }
-    },[searchKey])
+  const [careerData, setCareerData] = useState({
+    fullname: "",
+    qualification: "",
+    email: "",
+    coverletter: "",
+    phone: "",
+    resume: "",
+    jobId: "",
+    jobTitle: ""
+  });
 
-    const getCareerList=async()=>{
-      const response =await ListJobPostApi(searchKey)
-      if(response.status===200){
-        console.log(response.data)
-        setCareerlist(response.data)
-      }
-      else{
-        console.log(response)
-      }
+  const fileInputRef = useRef();
+
+  const { setGlobalSearchKey } = useContext(searchContext);
+
+  useEffect(() => {
+    if (sessionStorage.getItem("token")) {
+      getCareerList();
+      setLoginStatus(sessionStorage.getItem("token"));
+    } else {
+      setLoginStatus("");
     }
+  }, [searchKey]);
 
-    const openModel=(id,title)=>{
-      setModalStatus(true)
-      setCareerData({...careerData,jobId:id,jobTitle:title})
+  const getCareerList = async () => {
+    const response = await ListJobPostApi(searchKey);
+
+    if (response.status === 200) {
+      setCareerlist(response.data);
     }
+  };
 
-    const handleReset=()=>{
-      setCareerData({
-        fullname:"",qualification:"",email:"",phone:"",coverletter:"",resume:""
-      })
-      fileInputRef.current.value=""
-    }
+  const openModel = (id, title) => {
+    setModalStatus(true);
+    setCareerData({ ...careerData, jobId: id, jobTitle: title });
+  };
 
-    const handleApplyJob = async () => {
-    console.log(careerData)
-    const { fullname, qualification, email, phone, coverletter, resume, jobId, jobTitle } = careerData
+  const handleReset = () => {
+    setCareerData({
+      fullname: "",
+      qualification: "",
+      email: "",
+      coverletter: "",
+      phone: "",
+      resume: "",
+      jobId: "",
+      jobTitle: ""
+    });
+    fileInputRef.current.value = "";
+  };
+
+  const handleApplyJob = async () => {
+
+    const {
+      fullname,
+      qualification,
+      email,
+      phone,
+      coverletter,
+      resume,
+      jobId,
+      jobTitle
+    } = careerData;
+
     if (!fullname || !qualification || !email || !phone || !coverletter || !resume || !jobId || !jobTitle) {
-      toast.warning("Enter Valid Inputs !!")
+      toast.warning("Enter Valid Inputs !!");
+      return;
     }
-    else {
-      const formData = new FormData()
-      for (let i in careerData) {
-        formData.append(i, careerData[i])
-      }
-      const response = await applyJobPostApi(formData)
-      if (response.status === 200) {
-        toast.success("Application Sended !!")
-        handleReset()
-        setModalStatus(false)
-      }
-      else {
-        toast.error("Something Went Wrong !!")
-        console.log(response)
-        if (response.data) {
-          toast.info(response.data)
-        }
-      }
+
+    const formData = new FormData();
+    for (let i in careerData) {
+      formData.append(i, careerData[i]);
     }
-  }
+
+    const response = await applyJobPostApi(formData);
+
+    if (response.status === 200) {
+      toast.success("Application Sent !!");
+      handleReset();
+      setModalStatus(false);
+    } else {
+      toast.error("Something Went Wrong !!");
+    }
+  };
 
   return (
     <>
-    <Header/>
-      <div className='min-h-[60vh] px-5 py-10 md:px-40'>
-        {/* imtro */}
-        <h1 className="text-5xl text-center">Career</h1>
-        <p className="text-justify my-5">
-          Your career is more than just a job — it’s a journey of growth, learning, and self-discovery. Choosing the right career path allows
-          you to explore your passions, develop valuable skills, and achieve both personal and professional goals. With the right 
-          opportunities and continuous effort, you can build a future that reflects your ambitions and strengths. Every experience, 
-          whether success or failure, contributes to shaping your career and guiding you toward long-term success and fulfillment.
+      <Header />
+
+      <div className="min-h-screen bg-black text-white px-5 md:px-40 py-10">
+
+        {/* Title */}
+        <h1 className="text-4xl text-center text-yellow-400 font-bold">
+          Career
+        </h1>
+
+        <p className="text-gray-300 text-justify my-6 leading-7">
+          Your career is more than just a job — it’s a journey of growth, learning, and self-discovery.
+          Choosing the right path helps you build a future aligned with your goals and passion.
         </p>
-        {/* Current openings */}
-        <div className="w-full mt-10">
-          <h1 className="text-3xl">Current Openings</h1>
-          
-          {/* Job list */}
-          {
-            loginStatus ?
-            <div className='w-full'>
-              <div className='flex justify-center my-5'>
-                <input onChange={(e)=>{setSearchKey(e.target.value)}} type="text" className='border py-2 px-2' placeholder='Job Title' />
-              </div>
-              {
-                careerList.length>0 ?
-                <>
-                  {
-                    careerList.map(career=>(
-                      <div className=' shadow-lg py-3 px-2 md:grid grid-cols-7 mb-4'>
-                <div className="col-span-6">
-                  <h1 className="text-2xl font-bold mb-2">{career?.title}</h1>
-                  <hr/>
-                  <p className="mt-5 flex gap-2 items-center"><FaLocationDot className='text-blue-800' />Location : {career?.location}</p>
-                  <p className="mt-5">Job Type : {career?.jobType}</p>
-                  <p className="mt-5">Salary : {career?.salary}</p>
-                  <p className="mt-5">Qualification : {career?.qualification}</p>
-                  <p className="mt-5">Experience : {career?.experience}</p>
-                  <p className="mt-5">Description : {career?.description}</p>
-                </div>
-                <div className='px-10'>
-                  <button onClick={() => openModel(career?._id, career?.title)} className='bg-blue-800 text-white px-3 py-3 rounded-sm flex items-center'>
-                    Apply 
-                    <RiShareForward2Fill />
+
+        {/* Section */}
+        <h1 className="text-2xl text-yellow-400 font-semibold mb-5">
+          Current Openings
+        </h1>
+
+        {loginStatus ? (
+
+          <div>
+
+            {/* Search */}
+            <div className="flex justify-center mb-6">
+              <input
+                type="text"
+                placeholder="Search Job Title..."
+                className="w-[60%] md:w-[40%] p-3 bg-gray-900 border border-yellow-500 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-yellow-500 outline-none"
+                onChange={(e) => setSearchKey(e.target.value)}
+              />
+            </div>
+
+            {/* Jobs */}
+            {careerList.length > 0 ? (
+
+              careerList.map((career) => (
+                <div
+                  key={career._id}
+                  className="bg-[#111111] border border-yellow-500 rounded-xl p-5 mb-5 shadow-lg hover:shadow-yellow-500/20 transition-all"
+                >
+
+                  <h1 className="text-2xl font-bold text-white">
+                    {career.title}
+                  </h1>
+
+                  <hr className="border-yellow-500 my-3" />
+
+                  <p className="flex items-center gap-2 text-gray-300">
+                    <FaLocationDot className="text-yellow-400" />
+                    {career.location}
+                  </p>
+
+                  <p className="text-gray-300 mt-2">Job Type: {career.jobType}</p>
+                  <p className="text-gray-300 mt-2">Salary: {career.salary}</p>
+                  <p className="text-gray-300 mt-2">Qualification: {career.qualification}</p>
+                  <p className="text-gray-300 mt-2">Experience: {career.experience}</p>
+                  <p className="text-gray-300 mt-2">{career.description}</p>
+
+                  <button
+                    onClick={() => openModel(career._id, career.title)}
+                    className="mt-5 flex items-center gap-2 bg-yellow-500 text-black px-4 py-2 rounded-lg hover:bg-yellow-400 transition"
+                  >
+                    Apply <RiShareForward2Fill />
                   </button>
+
                 </div>
-              </div>
-                    ))
-                  }
-                </>
-                :
-                <h2 className="text-center text-red-600 text-xl">NoJobs posted yet</h2>
-              }
+              ))
+
+            ) : (
+              <h2 className="text-center text-red-400 text-xl">
+                No Jobs Posted Yet
+              </h2>
+            )}
+
           </div>
-          :
-          <div className="min-h-[60vh] py-10 px-5 flex flex-col justify-center items-center">
-            <img src="./logintry.jpg" alt="logn_req_img" className="w-[30%]"/>
-            <p className="text-xl ">Please{" "}  
-              <Link to={"/login"} className="text-blue-500 underline"> Login</Link>
-              To View Career Openings
+
+        ) : (
+
+          <div className="flex flex-col items-center justify-center min-h-[50vh]">
+            <img
+              src="./logintry.jpg"
+              className="w-[250px] border border-yellow-500 rounded-lg mb-4"
+            />
+
+            <p className="text-gray-300">
+              Please{" "}
+              <Link to="/login" className="text-yellow-400 underline">
+                Login
+              </Link>{" "}
+              to view career openings
             </p>
           </div>
-          }
 
-          {modalStatus && (
-            <div className="relative z-10" >
-              <div className="bg-gray-500/75 fixed inset-0">
-                <div className="flex justify-center items-center min-h-screen">
-                  <div style={{width: "500px" }} className="bg-white rounded-2xl ">
-                    <div className="bg-black text-white flex justify-between items-center p-3 rounded-t-2xl">
-                      <h1 className="text-2xl font-bold">Application Form</h1>
-                      <button onClick={()=>setModalStatus(false)}>
-                        <IoClose />
-                      </button>
-                    </div>
-                    <div className="p-5">
-                      <div className='grid grid-cols-2 gap-4 mb-5'>
-                        <input value={careerData.fullname} onChange={(e) => {setCareerData({ ...careerData, fullname: e.target.value })}} type="text" placeholder="Full Name" className="p-2 border bg-white placeholder-gray-600 rounded-sm w-full mb-2"/>
-                        <input value={careerData.qualification} onChange={(e) => {setCareerData({ ...careerData, qualification: e.target.value })}} type="text" placeholder="Qualification" className="p-2 border bg-white placeholder-gray-600 rounded-sm w-full mb-2"/>
-                        <input value={careerData.email} onChange={(e) => {setCareerData({ ...careerData, email: e.target.value })}} type="text" placeholder="Email Id" className="p-2 border bg-white placeholder-gray-600 rounded-sm w-full mb-2"/>
-                        <input value={careerData.phone} onChange={(e) => {setCareerData({ ...careerData, phone: e.target.value })}} type="text" placeholder="Phone Number" className="p-2 border bg-white placeholder-gray-600 rounded-sm w-full mb-2"/>
-                      </div>
-                      <textarea value={careerData.coverletter} onChange={(e) => {setCareerData({ ...careerData, coverletter: e.target.value })}} name="" placeholder="Cover Letter" className="p-2 border bg-white placeholder-gray-600 rounded-sm w-full " id=""></textarea>
-                      <div className='my-3'>
-                        <label htmlFor="" className='text-lg justify-end text-gray-600'>Resume</label>
-                        <input ref={fileInputRef} onChange={(e) => {setCareerData({ ...careerData, resume: e.target.files[0]})}} type="file" name='' id='' className='border w-full border-gray-500 cursor-pointer file:bg-gray-400 file:p-1'/>
-                      </div>
-                    </div>
-                    <div className="bg-gray p-3 flex justify-end gap-2 rounded-b-2xl">
-                      <button  className="p-2 border rounded-sm bg-red-500 text-white hover:bg-white hover:border-red-600 hover:text-red-500"  onClick={handleReset}>Reset</button>
-                      <button className="p-2 border rounded-sm bg-green-700 text-white hover:bg-white hover:border-green-600 hover:text-green-500" onClick={handleApplyJob}>Add</button>
-                    </div>
-                  </div>
-                </div>
+        )}
+
+        {/* MODAL */}
+        {modalStatus && (
+          <div className="fixed inset-0 bg-black/80 flex justify-center items-center z-50">
+
+            <div className="w-[90%] md:w-[500px] bg-[#111111] border border-yellow-500 rounded-2xl overflow-hidden">
+
+              {/* Header */}
+              <div className="flex justify-between items-center p-4 bg-black border-b border-yellow-500">
+                <h1 className="text-yellow-400 text-xl font-bold">
+                  Application Form
+                </h1>
+
+                <button onClick={() => setModalStatus(false)}>
+                  <IoClose className="text-yellow-400 text-2xl" />
+                </button>
               </div>
+
+              {/* Body */}
+              <div className="p-5 grid grid-cols-2 gap-3">
+
+                <input className="input" placeholder="Full Name"
+                  value={careerData.fullname}
+                  onChange={(e) => setCareerData({ ...careerData, fullname: e.target.value })}
+                />
+
+                <input className="input" placeholder="Qualification"
+                  value={careerData.qualification}
+                />
+
+                <input className="input" placeholder="Email"
+                  value={careerData.email}
+                />
+
+                <input className="input" placeholder="Phone"
+                  value={careerData.phone}
+                />
+
+                <textarea
+                  className="col-span-2 input"
+                  placeholder="Cover Letter"
+                  value={careerData.coverletter}
+                />
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="col-span-2 text-yellow-400"
+                  onChange={(e) =>
+                    setCareerData({ ...careerData, resume: e.target.files[0] })
+                  }
+                />
+
+              </div>
+
+              {/* Footer */}
+              <div className="flex justify-end gap-3 p-4 border-t border-yellow-500">
+
+                <button
+                  onClick={handleReset}
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500"
+                >
+                  Reset
+                </button>
+
+                <button
+                  onClick={handleApplyJob}
+                  className="px-4 py-2 bg-yellow-500 text-black rounded-lg hover:bg-yellow-400"
+                >
+                  Apply
+                </button>
+
+              </div>
+
             </div>
-          )}
-        </div>
+          </div>
+        )}
+
       </div>
-    <Footer/>
+
+      <Footer />
+
+      {/* reusable input style */}
+      <style>
+        {`
+          .input{
+            padding:10px;
+            background:#0f0f0f;
+            border:1px solid #facc15;
+            border-radius:8px;
+            color:white;
+            outline:none;
+          }
+        `}
+      </style>
+
     </>
-  )
+  );
 }
-export default Career
+
+export default Career;

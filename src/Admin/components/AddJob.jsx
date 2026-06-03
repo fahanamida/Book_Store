@@ -1,98 +1,172 @@
-import React from 'react'
-import { useState } from 'react';
-import { IoClose } from "react-icons/io5";
-import { toast } from 'react-toastify';
+import React, { useState, useContext } from 'react'
+import { IoClose } from "react-icons/io5"
+import { toast } from 'react-toastify'
 
-import { useContext } from 'react';
-import { careerContext } from '../../contextApi/ContextApi';
-import {adminAddJobPostApi } from '../../services/allApi'
+import { careerContext } from '../../contextApi/ContextApi'
+import { adminAddJobPostApi } from '../../services/allApi'
 
 function AddJob() {
 
-    const [modalStatus, setModalStatus] = useState(false);  
-    const [jobData,setJobData]=useState({
-        title:"",location:"",jobType:"",salary:"",experience:"",qualification:"",description:""
+  const [modalStatus, setModalStatus] = useState(false)
+
+  const [jobData, setJobData] = useState({
+    title: "",
+    location: "",
+    jobType: "",
+    salary: "",
+    experience: "",
+    qualification: "",
+    description: ""
+  })
+
+  const { setAddCareerStatus } = useContext(careerContext)
+
+  const handleReset = () => {
+    setJobData({
+      title: "",
+      location: "",
+      jobType: "",
+      salary: "",
+      experience: "",
+      qualification: "",
+      description: ""
     })
+  }
 
-    const {setAddCareerStatus}=useContext(careerContext)
-    
-    const handleReset=()=>{
-        setJobData({
-            title:"",location:"",jobType:"",salary:"",experience:"",qualification:"",description:""
-        })
+  const handleSubmit = async () => {
+
+    const {
+      title, location, jobType, salary,
+      experience, qualification, description
+    } = jobData
+
+    if (!title || !location || !jobType || !salary ||
+        !experience || !qualification || !description) {
+      toast.error("Enter valid inputs")
+      return
     }
 
-    const handleSubmit = async()=>{
-        console.log(jobData)
-        const {title,location,jobType,salary,experience,qualification,description} = jobData
-        if(!title || !location || !jobType || !salary || !experience || !qualification || !description){
-        toast.error("Enter valid inputs")
-        }
-        else{
-            const response = await adminAddJobPostApi(jobData)
-            if(response.status===200){
-                toast.success("Job post added")
-                handleReset()
-                setModalStatus(false)
-                setAddCareerStatus(response)
-            }
-            else{
-            console.log(response)
-            toast.error("Something went wrong")
-            if(response?.data){
-                toast.info(response?.data)
-            }
-            }
-        }
+    const response = await adminAddJobPostApi(jobData)
+
+    if (response.status === 200) {
+      toast.success("Job post added")
+      handleReset()
+      setModalStatus(false)
+      setAddCareerStatus(response)
+    } else {
+      toast.error("Something went wrong")
+      if (response?.data) toast.info(response?.data)
     }
-    
-  return ( 
+  }
+
+  return (
     <>
-        <button className="bg-green-800 text-white p-2 border border-green-800 rounded-sm hover:bg-white hover:text-green-700" onClick={()=>setModalStatus(true)}>
-            Add Job +{" "}
-        </button>
-        {
-        modalStatus &&
-        <div className="relative z-10" >
-            <div className="bg-gray-500/75 fixed inset-0">
-            <div className="flex justify-center items-center min-h-screen">
-                <div className="bg-white rounded-2xl" style={{minHeight:'500px',width:'500px'}}>
-                <div className="bg-black text-white flex justify-between items-center p-3 rounded-t-2xl">
-                    <h1 className="text-xl">Application Form</h1>
-                    <button onClick={()=>{setModalStatus(false)}}>
-                    <IoClose className='text-2xl'/>
-                    </button>
-                </div>
-                
-                <div className='p-10'>
-                    <input type="text" value={jobData.title} onChange={(e)=>{setJobData({...jobData,title:e.target.value})}} placeholder='Job Title' className='p-2 border bg-white placeholder:text-gray-700 rounded-sm w-full mb-3'  />
-                    <input type="text" value={jobData.location} onChange={(e)=>{setJobData({...jobData,location:e.target.value})}}  placeholder='Location' className='p-2 border bg-white placeholder:text-gray-700 rounded-sm w-full mb-3'  />
-                    <input type="text" value={jobData.jobType} onChange={(e)=>{setJobData({...jobData,jobType:e.target.value})}}  placeholder='Job Type' className='p-2 border bg-white placeholder:text-gray-700 rounded-sm w-full mb-3'  />
-                    <input type="text" value={jobData.salary} onChange={(e)=>{setJobData({...jobData,salary:e.target.value})}} placeholder='Salary' className='p-2 border bg-white placeholder:text-gray-700 rounded-sm w-full mb-3' />
-                    <input type="text" value={jobData.qualification} onChange={(e)=>{setJobData({...jobData,qualification:e.target.value})}} placeholder='Qualification' className='p-2 border bg-white placeholder:text-gray-700 rounded-sm w-full mb-3'  />
-                    <input type="text" value={jobData.experience} onChange={(e)=>{setJobData({...jobData,experience:e.target.value})}}  placeholder='Experience' className='p-2 border bg-white placeholder:text-gray-700 rounded-sm w-full mb-3'  />
-                    <textarea name="" id="" placeholder='Description' value={jobData.description} onChange={(e)=>{setJobData({...jobData,description:e.target.value})}} className='p-2 border bg-white placeholder:text-gray-700 rounded-sm w-full mb-3'></textarea>
-                </div>
+      {/* BUTTON */}
+      <button
+        className="bg-[#d4af37] text-black p-2 rounded-sm hover:bg-[#f5cc4d] transition"
+        onClick={() => setModalStatus(true)}
+      >
+        Add Job +
+      </button>
 
-                <div className='bg-gray-200 p-3 flex justify-end gap-3 rounded-b-2xl'>
-                    <button className='p-2 border rounded-sm bg-red-500 text-white hover:bg-white hover:border-red-500 hover:text-red-500'
-                        onClick={handleReset}
-                    >
-                    Reset
-                    </button>
-                    <button className='p-2 border rounded-sm bg-green-500 text-white hover:bg-white hover:border-green-500 hover:text-green-500'
-                        onClick={handleSubmit}
-                    >
-                    Add
-                    </button>
-                </div>
-                </div>
+      {/* MODAL */}
+      {modalStatus && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center">
+
+          {/* MODAL BOX */}
+          <div className="bg-[#14141a] border border-[#d4af37] rounded-2xl w-[500px] max-h-[90vh] flex flex-col">
+
+            {/* HEADER */}
+            <div className="flex justify-between items-center p-4 border-b border-[#2a2a2a]">
+              <h1 className="text-xl text-[#d4af37] font-semibold">
+                Add Job Post
+              </h1>
+
+              <button onClick={() => setModalStatus(false)} className="text-white">
+                <IoClose className="text-2xl" />
+              </button>
             </div>
+
+            {/* BODY */}
+            <div className="p-6 overflow-auto">
+
+              <input
+                placeholder="Job Title"
+                value={jobData.title}
+                onChange={(e) => setJobData({ ...jobData, title: e.target.value })}
+                className="p-2 mb-3 w-full bg-[#1c1c24] text-white border border-[#2a2a2a] rounded-sm"
+              />
+
+              <input
+                placeholder="Location"
+                value={jobData.location}
+                onChange={(e) => setJobData({ ...jobData, location: e.target.value })}
+                className="p-2 mb-3 w-full bg-[#1c1c24] text-white border border-[#2a2a2a] rounded-sm"
+              />
+
+              <input
+                placeholder="Job Type"
+                value={jobData.jobType}
+                onChange={(e) => setJobData({ ...jobData, jobType: e.target.value })}
+                className="p-2 mb-3 w-full bg-[#1c1c24] text-white border border-[#2a2a2a] rounded-sm"
+              />
+
+              <input
+                placeholder="Salary"
+                value={jobData.salary}
+                onChange={(e) => setJobData({ ...jobData, salary: e.target.value })}
+                className="p-2 mb-3 w-full bg-[#1c1c24] text-white border border-[#2a2a2a] rounded-sm"
+              />
+
+              <input
+                placeholder="Qualification"
+                value={jobData.qualification}
+                onChange={(e) => setJobData({ ...jobData, qualification: e.target.value })}
+                className="p-2 mb-3 w-full bg-[#1c1c24] text-white border border-[#2a2a2a] rounded-sm"
+              />
+
+              <input
+                placeholder="Experience"
+                value={jobData.experience}
+                onChange={(e) => setJobData({ ...jobData, experience: e.target.value })}
+                className="p-2 mb-3 w-full bg-[#1c1c24] text-white border border-[#2a2a2a] rounded-sm"
+              />
+
+              <textarea
+                placeholder="Description"
+                value={jobData.description}
+                onChange={(e) => setJobData({ ...jobData, description: e.target.value })}
+                className="p-2 mb-3 w-full bg-[#1c1c24] text-white border border-[#2a2a2a] rounded-sm"
+                rows={4}
+              />
+
             </div>
-        </div>      
-    }
+
+            {/* FOOTER */}
+            <div className="flex justify-end gap-3 p-4 border-t border-[#2a2a2a]">
+
+              <button
+                onClick={handleReset}
+                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
+              >
+                Reset
+              </button>
+
+              <button
+                onClick={handleSubmit}
+                className="px-4 py-2 bg-[#d4af37] text-black rounded hover:bg-[#f5cc4d]"
+              >
+                Add
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+      )}
     </>
-)
+  )
 }
 
 export default AddJob

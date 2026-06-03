@@ -1,189 +1,217 @@
-import React, { useContext, useEffect, useState } from "react";
-import AdminHeader from "../components/AdminHeader";
-import AdminSidebar from "../components/AdminSidebar";
-import Footer from "../../components/Footer";
-import AddJob from "../components/AddJob";
-import base_url from "../../services/base_url";
+import React, { useContext, useEffect, useState } from "react"
 
-import { FaLocationDot } from "react-icons/fa6";
-import { FaTrash } from "react-icons/fa";
+import AdminHeader from "../components/AdminHeader"
+import AdminSidebar from "../components/AdminSidebar"
+import Footer from "../../components/Footer"
+import AddJob from "../components/AddJob"
 
-import { adminAddJobPostApi, adminDeleteJobPostApi, adminListJobPostApi ,getAdminApplicationApi} from "../../services/allApi";
-import { toast } from "react-toastify";
-import { careerContext } from "../../contextApi/ContextApi";
+import base_url from "../../services/base_url"
 
+import { FaLocationDot } from "react-icons/fa6"
+import { FaTrash } from "react-icons/fa"
 
+import {
+  adminDeleteJobPostApi,
+  adminListJobPostApi,
+  getAdminApplicationApi
+} from "../../services/allApi"
+
+import { toast } from "react-toastify"
+import { careerContext } from "../../contextApi/ContextApi"
 
 function CareerList() {
-  const [jobStatus, setJobStatus] = useState(true);
-  const [applicationStatus, setApplicationStatus] = useState(false);
-  const [jobList,setjoblist]=useState([])
-  const [searchKey,setsearchKey]=useState("")
-  const {addCareerStatus}=useContext(careerContext)
-  const [applicationList,setApplicationList]=useState([])
 
-  useEffect(()=>{
-    if(jobStatus){
-      getJobList()
-    }
-    if(applicationStatus){
-      getApplications()
-    }
-  },[addCareerStatus,searchKey,applicationStatus])
+  const [jobStatus, setJobStatus] = useState(true)
+  const [applicationStatus, setApplicationStatus] = useState(false)
 
-  const getJobList=async()=>{
+  const [jobList, setjoblist] = useState([])
+  const [searchKey, setsearchKey] = useState("")
+
+  const { addCareerStatus } = useContext(careerContext)
+
+  const [applicationList, setApplicationList] = useState([])
+
+  useEffect(() => {
+    if (jobStatus) getJobList()
+    if (applicationStatus) getApplications()
+  }, [jobStatus, applicationStatus, addCareerStatus, searchKey])
+
+  const getJobList = async () => {
     const response = await adminListJobPostApi(searchKey)
-    if(response.status===200){
-      console.log(response.data)
+    if (response.status === 200) {
       setjoblist(response.data)
     }
-    else{
-      console.log(response)
-    }
   }
-  
-  const deleteJobPost=async(id)=>{
-    const response=await adminDeleteJobPostApi(id)
-    if(response.status===200){
+
+  const deleteJobPost = async (id) => {
+    const response = await adminDeleteJobPostApi(id)
+    if (response.status === 200) {
+      toast.success("Job deleted successfully")
       getJobList()
-      toast.success("Deleted Success fUlly")
-    }
-    else{
-      console.log(response)
-      toast.warning("Somrhing went wrong !!")
+    } else {
+      toast.error("Something went wrong")
     }
   }
 
-  const getApplications=async()=>{
-    const response=await getAdminApplicationApi()
-    if(response.status===200){
-      console.log(response.data)
+  const getApplications = async () => {
+    const response = await getAdminApplicationApi()
+    if (response.status === 200) {
       setApplicationList(response.data)
     }
-    else{
-      console.log(response)
-    }
   }
+
+  const tabStyle = (active) =>
+    active
+      ? "p-3 border border-[#d4af37] bg-[#14141a] text-[#d4af37] rounded-t-sm cursor-pointer"
+      : "p-3 border-b border-[#2a2a2a] text-gray-400 cursor-pointer hover:text-[#d4af37]"
 
   return (
     <>
       <AdminHeader />
-      <div className="min-h-[60vh] grid grid-cols-1 md:grid-cols-4">
+
+      <div className="min-h-[60vh] grid grid-cols-1 md:grid-cols-4 bg-[#0b0b0f] text-white">
+
         <div className="md:col-span-1">
           <AdminSidebar />
         </div>
-        <div className="md:col-span-3">
-          <h1 className="text-center text-2xl my-10">Careers</h1>
-          {/* tabs */}
-          <div className="flex justify-center items-center my-5">
-            <div onClick={() =>{ setJobStatus(true); setApplicationStatus(false);}}
-              className={jobStatus? "p-3 border-l border-r border-t rounded-t-sm  border-gray-600  text-blue-500":
-                "p-3 border-b border-gray-600 cursor-pointer"}>
-              Job Post
+
+        <div className="md:col-span-3 px-4 md:px-6 py-5">
+
+          <h1 className="text-center text-2xl text-[#d4af37] font-semibold my-6">
+            Career Management
+          </h1>
+
+          {/* TABS */}
+          <div className="flex justify-center">
+            <div onClick={() => { setJobStatus(true); setApplicationStatus(false) }}
+              className={tabStyle(jobStatus)}>
+              Job Posts
             </div>
-            <div onClick={() => {setJobStatus(false);setApplicationStatus(true);}}
-              className={applicationStatus?"p-3 border-l border-r border-t rounded-t-sm  border-gray-600  text-blue-500":
-              "p-3 border-b border-gray-600 cursor-pointer"}>
-              View Applicants
+
+            <div onClick={() => { setJobStatus(false); setApplicationStatus(true) }}
+              className={tabStyle(applicationStatus)}>
+              Applications
             </div>
           </div>
+
+          {/* JOB SECTION */}
           {jobStatus && (
-            <div className="px-10 flex justify-between">
-              <div>
-                <input type="text" className="py-2 border bg-white px-2 " placeholder="Search By Title" onChange={(e)=>{setsearchKey(e.target.value)}}/>
-                {/* <button className="bg-blue-900 text-white p-2 border border-blue-900 hover:bg-white hover:text-blue-700" >
-                  Search
-                </button> */}
+            <>
+              <div className="flex flex-col md:flex-row justify-between gap-3 mt-6">
+
+                <input
+                  type="text"
+                  placeholder="Search by title..."
+                  onChange={(e) => setsearchKey(e.target.value)}
+                  className="p-2 w-full md:w-1/3 bg-[#14141a] border border-[#2a2a2a] text-white rounded-sm"
+                />
+
+                <AddJob />
               </div>
-              <AddJob/>
-            </div>
-          )}
-          {jobStatus && (
-            <div className="my-5 px-10 grid gap-5">
-              {
-                jobList.length > 0 ?
-                <>
-                {
-                  jobList.map(job =>(
-                    <div className=" border-1 border-gray-50 shadow-2xl py-3 px-2 md:grid grid-cols-7">
-                      <div className="col-span-6">
-                        <h1 className="text-lg mb-2">{job.title}</h1>
-                        <hr />
-                        <p className="mt-5 flex gap-2 items-center"><FaLocationDot className="text-blue-800" />{job.location}</p>
-                        <p className="mt-5">Job Type:{job.jobType}</p>
-                        <p className="mt-5"><strong>Salary:</strong> {job.salary}</p>
-                        <p className="mt-5">Qualification:{job.qualification}</p>
-                        <p className="mt-5">Experience:{job.experience}</p>
-                        <p className="mt-5"><strong>Description:</strong> {job.description}</p>
-                      </div>
-                      <div className="px-4 col-span-1 flex justify-end md:flex-none  md:justify-start ">
-                        <button onClick={()=>{deleteJobPost(job?._id)}} className="h-[50px] bg-red-800 text-light p-3 float-end md:p-4 text-white  md:float-start border  border-red-800 hover:bg-white hover:text-red-600  rounded-sm  flex  md:items-center gap-1 ">
-                          Delete <FaTrash /> 
-                        </button>
-                      </div>
+
+              <div className="grid gap-5 mt-6">
+
+                {jobList.length > 0 ? jobList.map(job => (
+                  <div key={job._id}
+                    className="bg-[#14141a] border border-[#2a2a2a] rounded-lg p-5 shadow-lg">
+
+                    <h1 className="text-xl text-[#d4af37] font-semibold">
+                      {job.title}
+                    </h1>
+
+                    <p className="flex items-center gap-2 text-gray-400 mt-2">
+                      <FaLocationDot className="text-[#d4af37]" />
+                      {job.location}
+                    </p>
+
+                    <div className="text-gray-300 mt-3 space-y-1 text-sm">
+                      <p><b>Type:</b> {job.jobType}</p>
+                      <p><b>Salary:</b> {job.salary}</p>
+                      <p><b>Qualification:</b> {job.qualification}</p>
+                      <p><b>Experience:</b> {job.experience}</p>
                     </div>
-                  ))
-                }
-                </>
-                :
-                <h2 className='text-center text-danger'>No Job Post Available</h2>
-              }
-            </div>
+
+                    <p className="text-gray-400 mt-3 text-sm">
+                      {job.description}
+                    </p>
+
+                    <button
+                      onClick={() => deleteJobPost(job._id)}
+                      className="mt-4 flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
+                    >
+                      <FaTrash />
+                      Delete
+                    </button>
+
+                  </div>
+                )) : (
+                  <h2 className="text-center text-gray-400">No Job Posts Available</h2>
+                )}
+
+              </div>
+            </>
           )}
+
+          {/* APPLICATIONS */}
           {applicationStatus && (
-            <div className="my-5 px-10">
-              {
-                applicationList.length>0 ?
-                <div className="w-full overflow-x-auto">
-                <table className="min-w-[900px] w-full border border-gray-400">
-                  <thead className="bg-blue-900 text-white">
+            <div className="mt-6 overflow-x-auto">
+
+              {applicationList.length > 0 ? (
+
+                <table className="w-full min-w-[900px] border border-[#2a2a2a]">
+
+                  <thead className="bg-[#14141a] text-[#d4af37]">
                     <tr>
-                      <th className="p-2 border border-gray-500">Sl</th>
-                      <th className="p-2 border border-gray-500">Job Title</th>
-                      <th className="p-2 border border-gray-500">Name</th>
-                      <th className="p-2 border border-gray-500">Qualification</th>
-                      <th className="p-2 border border-gray-500">Email</th>
-                      <th className="p-2 border border-gray-500">Phone</th>
-                      <th className="p-2 border border-gray-500">Cover Letter</th>
-                      <th className="p-2 border border-gray-500">Resume</th>
+                      <th className="p-2 border border-[#2a2a2a]">Sl</th>
+                      <th className="p-2 border border-[#2a2a2a]">Job</th>
+                      <th className="p-2 border border-[#2a2a2a]">Name</th>
+                      <th className="p-2 border border-[#2a2a2a]">Qualification</th>
+                      <th className="p-2 border border-[#2a2a2a]">Email</th>
+                      <th className="p-2 border border-[#2a2a2a]">Phone</th>
+                      <th className="p-2 border border-[#2a2a2a]">Cover</th>
+                      <th className="p-2 border border-[#2a2a2a]">Resume</th>
                     </tr>
                   </thead>
 
-                  <tbody className="text-sm">
-                    {
-                      applicationList.map((application,index)=>(
-                        <tr className="text-center">
-                      <td className="p-2 border border-gray-500">{index+1}</td>
-                      <td className="p-2 border border-gray-500">{application?.jobTitle}</td>
-                      <td className="p-2 border border-gray-500">{application?.fullname}</td>
-                      <td className="p-2 border border-gray-500">{application?.qualification}</td>
-                      <td className="p-2 border border-gray-500 break-word">{application?.email}</td>
-                      <td className="p-2 border border-gray-500">{application?.phone}</td>
-                      <td className="p-2 border border-gray-500 max-w-[200px]">{application?.coverletter}</td>
-                      <td className="p-2 border border-gray-500">
-                        <a href={`${base_url}/resumes/${application?.resume}`} className="underline text-blue-600">
-                          Resume
-                        </a>
-                      </td>
-                    </tr>
-                      ))
-                    }
-                    
+                  <tbody className="text-gray-300 text-sm">
+                    {applicationList.map((app, index) => (
+                      <tr key={app._id} className="text-center hover:bg-[#1c1c24]">
+                        <td className="p-2 border border-[#2a2a2a]">{index + 1}</td>
+                        <td className="p-2 border border-[#2a2a2a]">{app.jobTitle}</td>
+                        <td className="p-2 border border-[#2a2a2a]">{app.fullname}</td>
+                        <td className="p-2 border border-[#2a2a2a]">{app.qualification}</td>
+                        <td className="p-2 border border-[#2a2a2a] break-all">{app.email}</td>
+                        <td className="p-2 border border-[#2a2a2a]">{app.phone}</td>
+                        <td className="p-2 border border-[#2a2a2a] max-w-[200px]">
+                          {app.coverletter}
+                        </td>
+                        <td className="p-2 border border-[#2a2a2a]">
+                          <a
+                            href={`${base_url}/resumes/${app.resume}`}
+                            className="text-[#d4af37] underline"
+                          >
+                            View
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
+
                 </table>
-              </div>
-              :
-              <h2 className="text-center text-xl text-red-700">No Applicants Available</h2>
-              }
-              
+
+              ) : (
+                <h2 className="text-center text-gray-400">No Applications Found</h2>
+              )}
+
             </div>
           )}
-          
+
         </div>
       </div>
+
       <Footer />
     </>
-  );
+  )
 }
 
-export default CareerList;
+export default CareerList
