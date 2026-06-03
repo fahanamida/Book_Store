@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+*{
+  font-family: "Slabo 27px", serif;
+  font-weight: 400;
+}
