@@ -20,8 +20,8 @@ import BookList from './Admin/Pages/BookList'
 import CareerList from './Admin/Pages/CareerList'
 import Settings from './Admin/Pages/Settings'
 
-import PaymentError from './Users/Page/paymentError'
-import PaymentSuccess from './Users/Page/paymentSuccess'
+import PaymentError from './Users/Page/PaymentError'
+import PaymentSuccess from './Users/Page/PaymentSuccess'
 
 import { useContext } from 'react'
 import { authRoleContext } from './contextApi/AuthContextApi'
