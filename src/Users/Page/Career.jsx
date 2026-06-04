@@ -226,23 +226,41 @@ function Career() {
                   onChange={(e) => setCareerData({ ...careerData, fullname: e.target.value })}
                 />
 
-                <input className="input" placeholder="Qualification"
-                  value={careerData.qualification}
-                />
+                <input
+  className="input"
+  placeholder="Qualification"
+  value={careerData.qualification}
+  onChange={(e) =>
+    setCareerData({ ...careerData, qualification: e.target.value })
+  }
+/>
 
-                <input className="input" placeholder="Email"
-                  value={careerData.email}
-                />
+<input
+  className="input"
+  placeholder="Email"
+  value={careerData.email}
+  onChange={(e) =>
+    setCareerData({ ...careerData, email: e.target.value })
+  }
+/>
 
-                <input className="input" placeholder="Phone"
-                  value={careerData.phone}
-                />
+<input
+  className="input"
+  placeholder="Phone"
+  value={careerData.phone}
+  onChange={(e) =>
+    setCareerData({ ...careerData, phone: e.target.value })
+  }
+/>
 
-                <textarea
-                  className="col-span-2 input"
-                  placeholder="Cover Letter"
-                  value={careerData.coverletter}
-                />
+<textarea
+  className="col-span-2 input"
+  placeholder="Cover Letter"
+  value={careerData.coverletter}
+  onChange={(e) =>
+    setCareerData({ ...careerData, coverletter: e.target.value })
+  }
+/>
 
                 <input
                   ref={fileInputRef}

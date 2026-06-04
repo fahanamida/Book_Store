@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState ,useEffect} from 'react'
 import './App.css'
 import Home from './Users/Page/Home'
 import AllBook from './Users/Page/AllBook'
@@ -27,49 +27,43 @@ import { useContext } from 'react'
 import { authRoleContext } from './contextApi/AuthContextApi'
 
 function App() {
-  const [loading, setLoading] = useState(true)
-  const { role } = useContext(authRoleContext)
-
-  useEffect(() => {
-    setTimeout(() => {
+  const [loading,setLoading]=useState(true)
+  const {role}= useContext(authRoleContext)
+  
+  useEffect(()=>{
+    setTimeout(()=>{
       setLoading(false)
-    }, 4000)
-  }, [])
+    },4000)
+  },[])
   return (
     <>
       <Routes>
         {/* User  */}
-        <Route path='' element={loading ? <Preloader /> : <Home />} />
-        <Route path='/login' element={<Auth />} />
-        <Route path='/register' element={<Auth register />} />
-        {
-          role === "user" &&
-          <>
-            <Route path='/books' element={<AllBook />} />
-            <Route path='/books/:id/view' element={<ViewBook />} />
-            <Route path='/career' element={<Career />} />
-            <Route path='/contact' element={<Contact />} />
-            <Route path='/user-profile' element={<UserProfile />} />
-            <Route path='/payment-error' element={<PaymentError />} />
-            <Route path='/payment-success' element={<PaymentSuccess />} />
-          </>
-        }
-        {
-          role === "admin" &&
-          <>
-            <Route path='/admin-dashboard' element={loading ? <Preloader /> : <DashBoard />} />
-            <Route path='/admin-career' element={<CareerList />} />
-            <Route path='/admin-books' element={<BookList />} />
-            <Route path='/admin-settings' element={<Settings />} />
-          </>
-        }
-        {/* Admin */}
+        <Route path="/" element={<Home />} />
+  <Route path="/login" element={<Auth />} />
+  <Route path="/register" element={<Auth register />} />
 
+  {/* user routes */}
+  <Route path="/books" element={<AllBook />} />
+  <Route path="/books/:id/view" element={<ViewBook />} />
+  <Route path="/career" element={<Career />} />
+  <Route path="/contact" element={<Contact />} />
+  <Route path="/user-profile" element={<UserProfile />} />
+
+  {/* admin routes */}
+  <Route path="/admin-dashboard" element={<DashBoard />} />
+  <Route path="/admin-books" element={<BookList />} />
+  <Route path="/admin-career" element={<CareerList />} />
+  <Route path="/admin-settings" element={<Settings />} />
+        
+        <Route path="/payment-success" element={<PaymentSuccess />} />
+<Route path="/payment-error" element={<PaymentError />} />
+        
         {/* pnf */}
-        <Route path='/*' element={<Pnf />} />
+        <Route path='/*' element={<Pnf/>}/>
 
       </Routes>
-      <ToastContainer />
+      <ToastContainer/>
     </>
   )
 }

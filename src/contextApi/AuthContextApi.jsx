@@ -1,26 +1,27 @@
-import React, { createContext }  from 'react'
-import { useState , useEffect } from 'react'
-import { useContext } from 'react'
+import React, { createContext, useState, useEffect } from 'react'
 
-export const authRoleContext=createContext()
+export const authRoleContext = createContext()
 
-function AuthContextApi({children}) {
+function AuthContextApi({ children }) {
 
-    const [role,setRole]=useState("")
+    const [role, setRole] = useState(
+        sessionStorage.getItem('role') || ""
+    )
 
-    useEffect(()=>{
-        if(sessionStorage.getItem('token') &&  sessionStorage.getItem('role')){
-            setRole(sessionStorage.getItem('role'))
+    useEffect(() => {
+        const token = sessionStorage.getItem('token')
+        const userRole = sessionStorage.getItem('role')
+
+        if (token && userRole) {
+            setRole(userRole)
         }
-    },[role])
+    }, [])
 
-  return (
-    <>
-      <authRoleContext.Provider value={{role}}>
-        {children}
-      </authRoleContext.Provider>
-    </>
-  )
+    return (
+        <authRoleContext.Provider value={{ role, setRole }}>
+            {children}
+        </authRoleContext.Provider>
+    )
 }
 
-export default AuthContextApi
+export default AuthContextApi 
